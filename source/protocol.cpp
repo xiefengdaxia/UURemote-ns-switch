@@ -10,6 +10,12 @@
 #endif
 
 namespace uu {
+// 控制端版本必须不低于被控端官方客户端，否则服务器直接拒绝加入房间并返回
+// "当前客户端版本较低，请更新到最新版本后再试。"。取值来自官方 Windows
+// 安装包（4.49.0.6162，2026-11-26）的 FileVersion；VC 为各版本段直接拼接。
+// 官方客户端升级后需同步更新这里，否则会再次出现同样的加入房间失败。
+static constexpr char kClientVersion[] = "4.49.0.6162";
+static constexpr char kClientVersionCode[] = "44906162";
 int64_t nowMs() {
     return std::chrono::duration_cast<std::chrono::milliseconds>(
                std::chrono::system_clock::now().time_since_epoch())
@@ -107,8 +113,8 @@ Headers requestHeaders(const std::string &key, const std::string &method, const 
                  {"X-Param-PLAT", "1"},
                  {"X-Param-REL", "prod"},
                  {"X-Param-TS", std::to_string(timestamp)},
-                 {"X-Param-VC", "44604716"},
-                 {"X-Param-VN", "4.46.0.4716"},
+                 {"X-Param-VC", kClientVersionCode},
+                 {"X-Param-VN", kClientVersion},
                  {"X-Param-ABI", "x86_64"},
                  {"X-Param-client-id", client},
                  {"X-Param-device-id", device},
@@ -172,7 +178,7 @@ Bytes connectOptions(int w, int h, int fps, int quality, uint64_t customBps,
     Bytes feature;
     integer(feature, 1, 4);
     message(out, 11, feature);
-    text(out, 12, "4.46.0.4716");
+    text(out, 12, kClientVersion);
     return out;
 }
 
